@@ -1,0 +1,5 @@
+best.pt
+best.onnx
+*.mp4
+__pycache__/
+.vscode/
