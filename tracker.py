@@ -1,15 +1,24 @@
+# Tracker.py
+"""
+AeroDrop Tracker - Real-Time Precision Targeting & Payload System
+Author: Zakwan Munawar
+Description: Computer vision pipeline utilizing YOLOv8 (ONNX runtime), 
+             ByteTrack persistence, spatial crosshair intersection, and 
+             multi-frame stability validation for automated payload dispatch.
+"""
+
 import cv2
-from ultralytics import YOLO
 import winsound
 import torch
+from ultralytics import YOLO
 
 # 1. Force GPU usage if available, else fallback to CPU
-device = 'cuda' if torch.cuda.is_available() else 'cpu'
+device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Running tracker on device: {device.upper()}")
 
 # 2. Load your custom trained model and move to device
-model = YOLO("best.onnx")
-#model.to(device)
+model = YOLO("best.onnx", task="detect")
+# model.to(device)
 
 # 3. Open video source (0 for webcam, or path to a test video file like "drone_test.mp4")
 cap = cv2.VideoCapture("car_parking.mp4")
@@ -29,7 +38,7 @@ while cap.isOpened():
     height, width, channels = frame.shape
     center_x, center_y = width // 2, height // 2
 
-    # Draw a Yellow Crosshair at the center
+    # Draw a Yellow Crosshair at the center (Thickness changed to 1)
     crosshair_color = (0, 255, 255)  # BGR for Yellow
     crosshair_size = 20
     cv2.line(
@@ -37,18 +46,20 @@ while cap.isOpened():
         (center_x - crosshair_size, center_y),
         (center_x + crosshair_size, center_y),
         crosshair_color,
-        5,
+        1,
     )
     cv2.line(
         frame,
         (center_x, center_y - crosshair_size),
         (center_x, center_y + crosshair_size),
         crosshair_color,
-        5,
+        1,
     )
 
     # Run YOLO prediction (using ByteTrack persistent tracker via persist=True)
-    results = model.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False)
+    results = model.track(
+        frame, persist=True, tracker="bytetrack.yaml", verbose=False
+    )
     boxes = results[0].boxes
 
     object_under_crosshair = False
@@ -79,11 +90,13 @@ while cap.isOpened():
                 # Default Green bounding box
                 box_color = (0, 255, 0)  # BGR for Green
 
-            # Draw Bounding Box
-            cv2.rectangle(frame, (x1, y1), (x2, y2), box_color, 2)
+            # Draw Bounding Box (Thickness changed to 1)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), box_color, 1)
 
-            # Label with Track ID, class name, confidence, and pixel offset error
-            label = f"ID:{obj_id} {cls_name} {conf:.2f}" #(Err: {offset_x},{offset_y})"
+            # Label with Track ID, class name, confidence, and pixel offset error (Thickness changed to 1)
+            label = (
+                f"ID:{obj_id} {cls_name} {conf:.2f}"  #(Err: {offset_x},{offset_y})"
+            )
             cv2.putText(
                 frame,
                 label,
@@ -91,7 +104,7 @@ while cap.isOpened():
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.5,
                 box_color,
-                2,
+                1,
             )
     else:
         # Fallback loop if tracking IDs are not generated yet on a frame
@@ -107,9 +120,18 @@ while cap.isOpened():
                 if is_inside:
                     object_under_crosshair = True
 
-                cv2.rectangle(frame, (x1, y1), (x2, y2), box_color, 2)
+                # Thickness changed to 1
+                cv2.rectangle(frame, (x1, y1), (x2, y2), box_color, 1)
                 label = f"{cls_name} {conf:.2f}"
-                cv2.putText(frame, label, (x1, max(y1 - 10, 10)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, box_color, 2)
+                cv2.putText(
+                    frame,
+                    label,
+                    (x1, max(y1 - 10, 10)),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.5,
+                    box_color,
+                    1,
+                )
 
     # Multi-frame target stability logic & Payload Dispatch Trigger
     if object_under_crosshair:
@@ -118,15 +140,15 @@ while cap.isOpened():
         stability_counter = max(0, stability_counter - 1)
 
     if stability_counter >= STABILITY_THRESHOLD:
-        # Visual Payload Dispatch Notification
+        # Visual Payload Dispatch Notification (Font scale 0.8, Thickness changed to 2)
         cv2.putText(
             frame,
             "PAYLOAD DISPATCHED!",
             (50, 80),
             cv2.FONT_HERSHEY_SIMPLEX,
-            1.2,
+            0.8,
             (0, 0, 255),
-            3,
+            2,
         )
         # Audio Alarm Trigger
         try:
@@ -136,7 +158,15 @@ while cap.isOpened():
 
     # Display telemetry status on screen
     status_text = f"Stability: {stability_counter}/{STABILITY_THRESHOLD}"
-    cv2.putText(frame, status_text, (30, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+    cv2.putText(
+        frame,
+        status_text,
+        (30, 40),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.7,
+        (255, 255, 255),
+        2,
+    )
 
     # Display the resulting frame
     cv2.imshow("AeroDrop Tracker", frame)
