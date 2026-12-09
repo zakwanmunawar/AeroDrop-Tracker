@@ -18,3 +18,11 @@ __pycache__/
 desktop.ini
 .vscode/
 *.mp4
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+desktop.ini
+.vscode/
+*.mp4
