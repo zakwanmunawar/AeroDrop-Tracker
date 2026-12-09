@@ -2,7 +2,7 @@
 """
 AeroDrop Tracker - Real-Time Precision Targeting & Payload System
 Author: Zakwan Munawar
-Description: Computer vision pipeline utilizing YOLOv8 (ONNX runtime), 
+Description: Computer vision pipeline utilizing YOLO26n (ONNX runtime), 
              ByteTrack persistence, spatial crosshair intersection, and 
              multi-frame stability validation for automated payload dispatch.
 """
