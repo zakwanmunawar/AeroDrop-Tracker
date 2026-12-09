@@ -1,5 +1,20 @@
-best.pt
-best.onnx
-*.mp4
+cat << 'EOF' >> .gitignore
+
+# Virtual env & OS junk
+.venv/
+venv/
 __pycache__/
+*.pyc
+desktop.ini
 .vscode/
+
+# Ignore large media if over GitHub's 100MB limit
+*.mp4
+EOF
+.venv/
+venv/
+__pycache__/
+*.pyc
+desktop.ini
+.vscode/
+*.mp4
